@@ -18,7 +18,6 @@ pipeline {
                 echo 'Checking Docker installation...'
 
                 bat '"%DOCKER_EXE%" --version'
-
                 bat '"%DOCKER_EXE%" ps'
             }
         }
@@ -65,19 +64,24 @@ pipeline {
             }
         }
 
+        stage('Check Kubernetes Installation') {
+            steps {
+                echo 'Checking Kubernetes installation...'
+
+                bat '"%KUBECTL_EXE%" version --client'
+                bat '"%KUBECTL_EXE%" config current-context'
+                bat '"%KUBECTL_EXE%" get nodes'
+            }
+        }
+
         stage('Deploy to Kubernetes') {
             steps {
                 echo 'Deploying application to Minikube...'
 
-                bat 'kubectl version --client'
-
-                bat 'kubectl apply -f k8s/deployment.yaml'
-
-                bat 'kubectl apply -f k8s/service.yaml'
-
-                bat 'kubectl get pods'
-
-                bat 'kubectl get services'
+                bat '"%KUBECTL_EXE%" apply -f k8s/deployment.yaml'
+                bat '"%KUBECTL_EXE%" apply -f k8s/service.yaml'
+                bat '"%KUBECTL_EXE%" get pods'
+                bat '"%KUBECTL_EXE%" get services'
             }
         }
     }
