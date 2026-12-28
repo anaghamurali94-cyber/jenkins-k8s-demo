@@ -3,7 +3,7 @@ pipeline {
     agent any
 
     environment {
-        DOCKER_USER = 'YOUR_DOCKERHUB_USERNAME'
+        DOCKER_USER = 'anagha94'
         IMAGE_NAME = 'jenkins-k8s-demo'
         DOCKER_CREDENTIALS = 'dockerhub-credentials'
 
