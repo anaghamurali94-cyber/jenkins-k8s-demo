@@ -1,40 +1,51 @@
+
 pipeline {
     agent any
 
     environment {
-        DOCKER_USER = 'anagha94'
+        DOCKER_USER = 'YOUR_DOCKERHUB_USERNAME'
         IMAGE_NAME = 'jenkins-k8s-demo'
+        DOCKER_CREDENTIALS = 'dockerhub-credentials'
     }
-stage('Check Docker Installation') {
-    steps {
-        bat 'echo Checking Docker'
-        bat 'where docker'
-        bat '"C:\\Users\\hp\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" --version'
-    }
-}
 
     stages {
 
+        stage('Check Docker Installation') {
+            steps {
+                echo 'Checking Docker installation...'
+                bat 'where docker'
+                bat 'docker --version'
+                bat 'docker ps'
+            }
+        }
+
         stage('Build Docker Image') {
             steps {
-                bat '''
-                    docker build -t $DOCKER_USER/$IMAGE_NAME:$BUILD_NUMBER .
-                '''
+                echo 'Building Docker image...'
+                bat 'docker build -t %DOCKER_USER%/%IMAGE_NAME%:%BUILD_NUMBER% .'
             }
         }
 
         stage('Push to Docker Hub') {
             steps {
-                withCredentials([usernamePassword(
-                    credentialsId: 'dockerhub-credentials',
-                    usernameVariable: 'DOCKER_USERNAME',
-                    passwordVariable: 'DOCKER_TOKEN'
-                )]) {
-                    bat '''
-                        echo "$DOCKER_TOKEN" | docker login \
-                        -u "$DOCKER_USERNAME" --password-stdin
+                echo 'Logging in and pushing image...'
 
-                        docker push $DOCKER_USER/$IMAGE_NAME:$BUILD_NUMBER
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'dockerhub-credentials',
+                        usernameVariable: 'DOCKER_USERNAME',
+                        passwordVariable: 'DOCKER_PASSWORD'
+                    )
+                ]) {
+                    bat '''
+                        @echo off
+                        echo %DOCKER_PASSWORD% | docker login -u %DOCKER_USERNAME% --password-stdin
+                        if errorlevel 1 exit /b 1
+
+                        docker push %DOCKER_USER%/%IMAGE_NAME%:%BUILD_NUMBER%
+                        if errorlevel 1 exit /b 1
+
+                        docker logout
                     '''
                 }
             }
@@ -42,22 +53,30 @@ stage('Check Docker Installation') {
 
         stage('Deploy to Kubernetes') {
             steps {
-                bat '''
-                    sed "s|IMAGE_PLACEHOLDER|$DOCKER_USER/$IMAGE_NAME:$BUILD_NUMBER|g" \
-                    k8s/deployment.yaml | kubectl apply -f -
+                echo 'Deploying application to Minikube...'
 
-                    kubectl apply -f k8s/service.yaml
-
-                    kubectl rollout status deployment/jenkins-demo \
-                    --timeout=180s
-                '''
+                bat 'kubectl version --client'
+                bat 'kubectl apply -f k8s/deployment.yaml'
+                bat 'kubectl apply -f k8s/service.yaml'
+                bat 'kubectl rollout status deployment/jenkins-k8s-demo --timeout=120s'
+                bat 'kubectl get pods'
+                bat 'kubectl get services'
             }
         }
     }
 
     post {
         always {
-            bat 'docker logout || true'
+            echo 'Jenkins pipeline execution completed.'
+        }
+
+        success {
+            echo 'Build and deployment successful!'
+        }
+
+        failure {
+            echo 'Pipeline failed. Check Console Output.'
         }
     }
 }
+
