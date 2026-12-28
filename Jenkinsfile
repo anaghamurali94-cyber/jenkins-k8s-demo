@@ -8,6 +8,7 @@ pipeline {
         DOCKER_CREDENTIALS = 'dockerhub-credentials'
 
         DOCKER_EXE = 'C:\\Users\\hp\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe'
+        KUBECTL_EXE = 'C:\\Users\\hp\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\kubectl.exe'
     }
 
     stages {
