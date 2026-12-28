@@ -6,6 +6,8 @@ pipeline {
         DOCKER_USER = 'YOUR_DOCKERHUB_USERNAME'
         IMAGE_NAME = 'jenkins-k8s-demo'
         DOCKER_CREDENTIALS = 'dockerhub-credentials'
+
+        DOCKER_EXE = 'C:\\Users\\hp\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe'
     }
 
     stages {
@@ -13,16 +15,18 @@ pipeline {
         stage('Check Docker Installation') {
             steps {
                 echo 'Checking Docker installation...'
-                bat 'where docker'
-                bat 'docker --version'
-                bat 'docker ps'
+
+                bat '"%DOCKER_EXE%" --version'
+
+                bat '"%DOCKER_EXE%" ps'
             }
         }
 
         stage('Build Docker Image') {
             steps {
                 echo 'Building Docker image...'
-                bat 'docker build -t %DOCKER_USER%/%IMAGE_NAME%:%BUILD_NUMBER% .'
+
+                bat '"%DOCKER_EXE%" build -t %DOCKER_USER%/%IMAGE_NAME%:%BUILD_NUMBER% .'
             }
         }
 
@@ -39,13 +43,16 @@ pipeline {
                 ]) {
                     bat '''
                         @echo off
-                        echo %DOCKER_PASSWORD% | docker login -u %DOCKER_USERNAME% --password-stdin
+
+                        echo %DOCKER_PASSWORD% | "%DOCKER_EXE%" login -u %DOCKER_USERNAME% --password-stdin
+
                         if errorlevel 1 exit /b 1
 
-                        docker push %DOCKER_USER%/%IMAGE_NAME%:%BUILD_NUMBER%
+                        "%DOCKER_EXE%" push %DOCKER_USER%/%IMAGE_NAME%:%BUILD_NUMBER%
+
                         if errorlevel 1 exit /b 1
 
-                        docker logout
+                        "%DOCKER_EXE%" logout
                     '''
                 }
             }
@@ -56,10 +63,13 @@ pipeline {
                 echo 'Deploying application to Minikube...'
 
                 bat 'kubectl version --client'
+
                 bat 'kubectl apply -f k8s/deployment.yaml'
+
                 bat 'kubectl apply -f k8s/service.yaml'
-                bat 'kubectl rollout status deployment/jenkins-k8s-demo --timeout=120s'
+
                 bat 'kubectl get pods'
+
                 bat 'kubectl get services'
             }
         }
