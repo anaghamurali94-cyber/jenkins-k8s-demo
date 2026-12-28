@@ -9,6 +9,8 @@ pipeline {
 
         DOCKER_EXE = 'C:\\Users\\hp\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe'
         KUBECTL_EXE = 'C:\\Users\\hp\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\kubectl.exe'
+
+        KUBECONFIG = 'C:\\ProgramData\\Jenkins\\.kube\\config'
     }
 
     stages {
@@ -80,6 +82,7 @@ pipeline {
 
                 bat '"%KUBECTL_EXE%" apply -f k8s/deployment.yaml'
                 bat '"%KUBECTL_EXE%" apply -f k8s/service.yaml'
+
                 bat '"%KUBECTL_EXE%" get pods'
                 bat '"%KUBECTL_EXE%" get services'
             }
