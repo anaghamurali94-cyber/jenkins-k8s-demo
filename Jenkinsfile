@@ -5,6 +5,13 @@ pipeline {
         DOCKER_USER = 'anagha94'
         IMAGE_NAME = 'jenkins-k8s-demo'
     }
+stage('Check Docker Installation') {
+    steps {
+        bat 'echo Checking Docker'
+        bat 'where docker'
+        bat '"C:\\Users\\hp\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe" --version'
+    }
+}
 
     stages {
 
